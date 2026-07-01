@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WCAG 1.3.3 Sensory Auditor</title>
+  <meta name="description" content="WCAG 2.1 SC 1.3.3 Sensory Characteristics accessibility audit results">
+  <link rel="stylesheet" href="sidebar.css">
+</head>
+<body>
+
+<div id="app" role="application" aria-label="WCAG 1.3.3 Accessibility Auditor">
+
+  <!-- ── Header ─────────────────────────────────────────────────────────── -->
+  <header id="sidebar-header" role="banner">
+    <div class="header-logo" aria-hidden="true">♿</div>
+    <div class="header-title">
+      <h1>SC 1.3.3 Sensory Auditor</h1>
+      <p id="page-url-display" class="truncate">WCAG 2.1 Level A</p>
+    </div>
+    <div class="header-actions">
+      <button id="btn-toggle-overlay" class="icon-btn active" title="Toggle overlay highlights" aria-label="Toggle overlay highlights" aria-pressed="true">
+        👁
+      </button>
+      <button id="btn-settings" class="icon-btn" title="Settings" aria-label="Settings">
+        ⚙
+      </button>
+      <button id="btn-close" class="icon-btn" title="Close sidebar" aria-label="Close accessibility auditor sidebar">
+        ✕
+      </button>
+    </div>
+  </header>
+
+  <!-- Scan progress bar -->
+  <div id="progress-bar-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Scan progress">
+    <div id="progress-bar"></div>
+  </div>
+
+  <!-- Mutation banner -->
+  <div id="mutation-banner" role="status" aria-live="polite" aria-atomic="true">
+    <span>⚡ Page content changed.</span>
+    <button class="mutation-rescan-btn" id="btn-rescan-mutation">Re-scan</button>
+  </div>
+
+  <!-- Scan status -->
+  <div id="scan-status" aria-live="polite" aria-atomic="true">
+    <div class="spinner" aria-hidden="true"></div>
+    <span id="scan-status-text">Scanning page…</span>
+  </div>
+
+  <!-- ── Body ───────────────────────────────────────────────────────────── -->
+  <main id="sidebar-body">
+
+    <!-- Welcome / Idle screen -->
+    <section id="welcome-screen" aria-label="Welcome">
+      <div class="welcome-icon" aria-hidden="true">🔍</div>
+      <h2 class="welcome-title">Ready to Audit</h2>
+      <p class="welcome-subtitle">
+        Click <strong>Run Scan</strong> to analyze this page for WCAG 2.1 SC 1.3.3 (Sensory Characteristics) violations.
+      </p>
+      <button id="btn-run-welcome" class="btn btn-primary">
+        <span aria-hidden="true">▶</span> Run Scan
+      </button>
+    </section>
+
+    <!-- Dashboard (hidden until scan completes) -->
+    <section id="dashboard" hidden aria-label="Audit summary">
+      <div class="summary-grid" role="list" aria-label="Summary statistics">
+        <div class="summary-card errors" role="listitem">
+          <div class="summary-card-num" id="count-errors" aria-label="Errors">0</div>
+          <div class="summary-card-label">Errors</div>
+        </div>
+        <div class="summary-card warnings" role="listitem">
+          <div class="summary-card-num" id="count-warnings" aria-label="Warnings">0</div>
+          <div class="summary-card-label">Warnings</div>
+        </div>
+        <div class="summary-card passed" role="listitem">
+          <div class="summary-card-num" id="count-passed" aria-label="Passed">0</div>
+          <div class="summary-card-label">Passed</div>
+        </div>
+        <div class="summary-card total" role="listitem">
+          <div class="summary-card-num" id="count-total" aria-label="Total checks">0</div>
+          <div class="summary-card-label">Total</div>
+        </div>
+      </div>
+      <div class="compliance-row">
+        <span class="compliance-label">Compliance</span>
+        <div class="compliance-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Compliance score">
+          <div class="compliance-bar-fill" id="compliance-bar"></div>
+        </div>
+        <span class="compliance-pct" id="compliance-pct">—</span>
+      </div>
+    </section>
+
+    <!-- Toolbar -->
+    <div id="toolbar" role="toolbar" aria-label="Scan controls" hidden>
+      <button id="btn-run-scan" class="btn btn-primary" aria-label="Run accessibility scan">
+        <span aria-hidden="true">▶</span> Scan
+      </button>
+      <button id="btn-clear" class="btn btn-ghost" aria-label="Clear scan results">
+        <span aria-hidden="true">⊘</span> Clear
+      </button>
+
+    </div>
+
+    <!-- Filter bar -->
+    <div id="filter-bar" role="search" aria-label="Filter findings" hidden>
+      <!-- Search -->
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <label for="search-input" class="sr-only">Search findings</label>
+        <input type="search" id="search-input" placeholder="Search findings, rules, elements…" autocomplete="off" spellcheck="false">
+      </div>
+
+      <!-- Severity chips -->
+      <div class="filter-chips" role="group" aria-label="Filter by severity">
+        <button class="chip active" data-filter="ALL" aria-pressed="true">All</button>
+        <button class="chip error-chip" data-filter="ERROR" aria-pressed="false">
+          <span aria-hidden="true">✕</span> Errors
+        </button>
+        <button class="chip warn-chip" data-filter="WARNING" aria-pressed="false">
+          <span aria-hidden="true">⚠</span> Warnings
+        </button>
+        <button class="chip pass-chip" data-filter="PASS" aria-pressed="false">
+          <span aria-hidden="true">✓</span> Passed
+        </button>
+      </div>
+
+      <!-- Category chips -->
+      <div class="filter-chips" role="group" aria-label="Filter by category">
+        <button class="chip" data-category="COLOR" aria-pressed="false">Color</button>
+        <button class="chip" data-category="SHAPE" aria-pressed="false">Shape</button>
+        <button class="chip" data-category="SIZE" aria-pressed="false">Size</button>
+        <button class="chip" data-category="LOCATION" aria-pressed="false">Location</button>
+        <button class="chip" data-category="ORIENTATION" aria-pressed="false">Orientation</button>
+        <button class="chip" data-category="SOUND" aria-pressed="false">Sound</button>
+        <button class="chip" data-category="SYMBOL" aria-pressed="false">Symbol</button>
+      </div>
+
+      <!-- Sort -->
+      <div class="sort-row">
+        <label for="sort-select">Sort:</label>
+        <select id="sort-select" class="sort-select" aria-label="Sort findings by">
+          <option value="severity">By Severity</option>
+          <option value="dom">By DOM Order</option>
+          <option value="category">By Category</option>
+          <option value="rule">By Rule ID</option>
+        </select>
+        <span id="results-count" aria-live="polite" aria-atomic="true" style="margin-left:auto; font-size:10px; color:var(--color-text-dim)"></span>
+      </div>
+    </div>
+
+    <!-- Findings list -->
+    <div id="findings-panel" role="list" aria-label="Audit findings" aria-live="polite" hidden>
+      <div class="findings-empty" id="no-results-msg" hidden>
+        <div class="findings-empty-icon" aria-hidden="true">✅</div>
+        <p class="findings-empty-title">No matching findings</p>
+        <p class="findings-empty-text">Try clearing filters or adjusting your search query.</p>
+      </div>
+    </div>
+
+    <!-- Export panel -->
+    <div id="export-panel" hidden aria-label="Export options">
+      <p class="export-label">Export Report</p>
+      <div class="export-btns" role="group" aria-label="Export format options">
+        <button class="export-btn" data-format="json"  aria-label="Export as JSON">JSON</button>
+        <button class="export-btn" data-format="csv"   aria-label="Export as CSV">CSV</button>
+        <button class="export-btn" data-format="html"  aria-label="Export as HTML report">HTML</button>
+        <button class="export-btn" data-format="xlsx"  aria-label="Export as Excel">XLSX</button>
+        <button class="export-btn" data-format="pdf"   aria-label="Export as PDF">PDF</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ── Detail panel (slide in) ────────────────────────────────────────── -->
+  <aside id="detail-panel" role="complementary" aria-label="Finding detail" aria-hidden="true">
+    <div class="detail-header">
+      <button class="detail-back-btn" id="detail-back" aria-label="Back to findings list">←</button>
+      <h2 class="detail-title" id="detail-title">Finding Detail</h2>
+      <span class="finding-severity-badge" id="detail-severity-badge"></span>
+    </div>
+    <div class="detail-body" id="detail-body">
+      <!-- Populated by dashboard.js -->
+    </div>
+  </aside>
+
+</div><!-- /#app -->
+
+<!-- Scripts -->
+<script src="../export/csvExporter.js"></script>
+<script src="../export/jsonExporter.js"></script>
+<script src="../export/htmlExporter.js"></script>
+<script src="../export/xlsxExporter.js"></script>
+<script src="../export/pdfExporter.js"></script>
+<script src="dashboard.js"></script>
+
+</body>
+</html>
